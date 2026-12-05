@@ -1,0 +1,2 @@
+# TGJU crawler v4 public-release revision
+Preserves extractor_version 4, visible-row parsing and feed schema. Checks final HTTPS origin, rejects future rolling state, enforces live publication timestamp bounds and rejects future BTC-change timestamps. Existing source attribution and optional markets retained. 15 Python tests passed and 34 markets validated against the original November 12 saved HTML. Live requests, publication timing and redistribution authorization remain unverified. Update this repository separately; run CI before deploying the Android candidate.
