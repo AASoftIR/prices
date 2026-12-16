@@ -1,0 +1,58 @@
+version: 2.1
+parameters:
+  deliver:
+    type: boolean
+    default: true
+  browser_smoke:
+    type: boolean
+    default: false
+jobs:
+  build:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: medium
+    environment:
+      CI_DELIVER: "<< pipeline.parameters.deliver >>"
+      CI_BROWSER_SMOKE: "<< pipeline.parameters.browser_smoke >>"
+      CIRCLE_PIPELINE_ID: "<< pipeline.id >>"
+      CIRCLE_PIPELINE_NUMBER: "<< pipeline.number >>"
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies, test and package offline
+          command: bash scripts/ci/build.sh
+          no_output_timeout: 10m
+      - run:
+          name: Optional Chromium dashboard smoke
+          command: bash scripts/ci/check-browser.sh
+          no_output_timeout: 10m
+      - run:
+          name: Deliver successful packages independently
+          command: python scripts/ci/delivery.py success
+          no_output_timeout: 15m
+      - run:
+          name: Upload available failure diagnostics to Serv00 only
+          when: on_fail
+          command: python scripts/ci/delivery.py failure
+  collect-failure:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: small
+    environment:
+      CIRCLE_PIPELINE_ID: "<< pipeline.id >>"
+      CIRCLE_PIPELINE_NUMBER: "<< pipeline.number >>"
+    steps:
+      - checkout
+      - run:
+          name: Retrieve failed job metadata and all exposed step output
+          command: python scripts/ci/collect.py
+          no_output_timeout: 10m
+workflows:
+  verify-and-deliver:
+    jobs:
+      - build:
+          context: aasoft-delivery
+      - collect-failure:
+          context: aasoft-delivery
+          requires:
+            - build: [failed, canceled, unauthorized, not_run]
