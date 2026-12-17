@@ -39,10 +39,18 @@ The important part is that `data/latest.json` matches the JSON shape the current
       }
     },
     "currency": {
-      "USD": { "current": 221060, "min": {"1hour": 221060}, "max": {"1hour": 221060} }
+      "USD": {
+        "current": 221060,
+        "min": { "1hour": 221060 },
+        "max": { "1hour": 221060 }
+      }
     },
     "crypto": {
-      "BTC": { "current": 16894505300, "min": {"1hour": 16894505300}, "max": {"1hour": 16894505300} }
+      "BTC": {
+        "current": 16894505300,
+        "min": { "1hour": 16894505300 },
+        "max": { "1hour": 16894505300 }
+      }
     }
   }
 }
